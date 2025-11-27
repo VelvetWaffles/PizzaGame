@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vintage Emoji Pizzeria</title>
+<style>
+  :root {
+    --red: #b33030;
+    --green: #2f7a3a;
+    --cream: #f7e7d3;
+    --wood: #d7b894;
+    --shadow: rgba(0, 0, 0, 0.15);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Trebuchet MS', 'Gill Sans', 'Comic Sans MS', cursive;
+    background: var(--cream);
+    color: #3a2a1a;
+  }
+  header {
+    background: linear-gradient(90deg, var(--red), var(--green));
+    color: white;
+    padding: 12px 16px;
+    text-align: center;
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+  }
+  main {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    gap: 12px;
+    padding: 12px;
+    background: repeating-linear-gradient(45deg, rgba(0,0,0,0.02), rgba(0,0,0,0.02) 10px, rgba(255,255,255,0.05) 10px, rgba(255,255,255,0.05) 20px),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 10 10"><rect width="10" height="10" fill="%23d7b894"/><rect width="5" height="5" fill="%23c1996b"/><rect x="5" y="5" width="5" height="5" fill="%23c1996b"/></svg>');
+  }
+  section {
+    background: rgba(255,255,255,0.86);
+    border: 3px solid #c99e67;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px var(--shadow);
+    padding: 10px;
+    overflow: hidden;
+  }
+  h2 {
+    margin: 0 0 8px;
+    color: var(--red);
+  }
+  .panel {
+    border: 2px dashed #c99e67;
+    border-radius: 8px;
+    padding: 6px;
+    margin-bottom: 8px;
+    background: #fffaf3;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-weight: bold;
+  }
+  .inventory { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge {
+    background: #fff;
+    border: 1px solid #c99e67;
+    border-radius: 8px;
+    padding: 4px 8px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .customers { max-height: 360px; overflow-y: auto; }
+  .customer {
+    background: #fff;
+    padding: 6px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    border: 1px solid #e1caa1;
+  }
+  .customer .bar {
+    height: 10px;
+    background: #ffe0cc;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 4px 0;
+  }
+  .bar span { display: block; height: 100%; background: linear-gradient(90deg, #4caf50, #c8e955); }
+  .pipeline-step {
+    margin-bottom: 10px;
+    padding: 8px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 10px;
+    border: 2px solid #e0c197;
+  }
+  .pipeline-step h3 { margin: 0 0 4px; color: var(--green); }
+  button {
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #882222;
+    transition: transform 0.05s ease, box-shadow 0.05s ease;
+  }
+  button:active { transform: translateY(1px); box-shadow: 0 1px 0 #661a1a; }
+  button:disabled { background: #ccc; color: #555; box-shadow: none; }
+  .shop-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tab-btn { background: var(--green); box-shadow: 0 2px 0 #1d5129; }
+  .tab-btn.active { background: #f1c40f; color: #8b3a0e; box-shadow: 0 2px 0 #b7930b; }
+  .shop-content { max-height: 420px; overflow-y: auto; margin-top: 6px; }
+  .shop-item { display: flex; justify-content: space-between; align-items: center; padding: 6px; border-bottom: 1px dashed #d0ad7c; }
+  .floating { position: fixed; pointer-events: none; animation: floatUp 2.6s ease-out forwards; font-size: 26px; }
+  @keyframes floatUp { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-60px); opacity: 0; } }
+  .garden { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .plot { background: #e0c197; border-radius: 8px; height: 60px; display: flex; align-items: center; justify-content: center; position: relative; box-shadow: inset 0 3px 6px rgba(0,0,0,0.2); }
+  .plot span { font-size: 24px; }
+  .tutorial { font-size: 14px; line-height: 1.35; background: #fffdf7; }
+  @media (max-width: 1000px) {
+    main { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>🇮🇹 Vintage Emoji Pizzeria • Craft every slice with love! 🍕</header>
+<main>
+  <section id="left">
+    <h2>📜 Pizzeria Info</h2>
+    <div class="panel info-grid" id="info"></div>
+    <h3>📦 Inventory</h3>
+    <div class="panel inventory" id="inventory"></div>
+    <h3>🌱 Garden</h3>
+    <div class="panel" style="text-align:center;">
+      <div class="garden" id="garden"></div>
+      <div style="margin-top:6px;">
+        <button onclick="plantSeed()">🌱 Plant Seed (-1)</button>
+        <button onclick="harvestAll()">🧺 Harvest Ready</button>
+      </div>
+    </div>
+    <h3>🧑‍🍳 Customers</h3>
+    <div class="customers" id="customers"></div>
+  </section>
+
+  <section id="center">
+    <h2>👨‍🍳 Pizza Workstation</h2>
+    <div class="pipeline-step">
+      <h3>1) Dough Mixing 🍞</h3>
+      <div id="mix-status">Idle</div>
+      <button onclick="mixDough()" id="mix-btn">Mix dough</button>
+    </div>
+    <div class="pipeline-step">
+      <h3>2) Fermentation ⏳</h3>
+      <div id="ferment-status">Waiting...</div>
+    </div>
+    <div class="pipeline-step">
+      <h3>3) Shaping &amp; Topping 🍅🧀</h3>
+      <select id="recipe-select"></select>
+      <button onclick="shapeAndTop()" id="shape-btn">Shape &amp; add toppings</button>
+      <div id="topping-status"></div>
+    </div>
+    <div class="pipeline-step">
+      <h3>4) Baking 🔥</h3>
+      <div id="bake-status">Not baking</div>
+      <button onclick="bakePizza()" id="bake-btn">Start baking</button>
+    </div>
+    <div class="pipeline-step">
+      <h3>5) Cutting 🔪</h3>
+      <div id="cut-status">Not cut</div>
+      <button onclick="cutPizza()" id="cut-btn">Cut pizza</button>
+    </div>
+    <div class="pipeline-step">
+      <h3>Serve 🍽️</h3>
+      <div id="serve-status">No pizza ready.</div>
+      <div id="serve-actions"></div>
+    </div>
+    <div class="panel tutorial">
+      <h3>📚 Quick Tutorial</h3>
+      <ul>
+        <li>Click <strong>Mix dough</strong> to start. Ingredients are consumed from inventory.</li>
+        <li>Dough ferments automatically; once ready, choose a recipe, shape, and add toppings.</li>
+        <li>Start <strong>Baking</strong>, then <strong>Cut</strong> the pizza. Serve it to the matching customer.</li>
+        <li>Customers lose patience over time. Snacks &amp; drinks can restore patience.</li>
+        <li>Use the shop on the right to buy ingredients, unlock recipes, upgrades, helpers, and refreshments.</li>
+        <li>Seeds grow in the garden—plant and harvest for extra ingredients.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="right">
+    <h2>🛍️ Shop</h2>
+    <div class="shop-tabs" id="shop-tabs"></div>
+    <div class="shop-content" id="shop-content"></div>
+  </section>
+</main>
+
+<script>
+const state = {
+  day: 1,
+  money: 120,
+  reputation: 50,
+  inventory: { '🌾': 5, '💧': 5, '🍞': 3, '🍅': 4, '🧀': 4, '🌿': 2, '🍄': 2, '🫒': 1, '🌱': 3, '🥫': 2 },
+  ingredientQuality: 1,
+  fermentSpeed: 1,
+  bakeSpeed: 1,
+  ovenSlots: 1,
+  doughSlots: 1,
+  snacks: 0,
+  recipes: [
+    { key:'margherita', name:'Margherita', emoji:'🍕', price:18, cost:{'🌾':1,'💧':1,'🍞':1,'🍅':1,'🧀':1,'🌿':1}, unlocked:true },
+    { key:'funghi', name:'Funghi', emoji:'🍕🍄', price:22, cost:{'🌾':1,'💧':1,'🍞':1,'🍅':1,'🧀':1,'🍄':1}, unlocked:false },
+    { key:'olio', name:'Olio d\'oro', emoji:'🍕🫒', price:24, cost:{'🌾':1,'💧':1,'🍞':1,'🧀':1,'🫒':1}, unlocked:false }
+  ],
+  customers: [],
+  pipeline: {
+    stage: 'idle',
+    mixingEnds: 0,
+    fermentEnds: 0,
+    bakingEnds: 0,
+    currentRecipe: null,
+    hasDough: false,
+    shaped: false,
+    baked: false,
+    cut: false
+  },
+  garden: [null, null, null],
+  helpers: { autoMix: false }
+};
+
+const shopTabs = [
+  { key:'ingredients', label:'Ingredients' },
+  { key:'recipes', label:'Pizza Recipes' },
+  { key:'upgrades', label:'Ingredient Upgrades' },
+  { key:'kitchen', label:'Kitchen Upgrades & Expansion' },
+  { key:'helpers', label:'Helpers' },
+  { key:'snacks', label:'Snacks & Drinks' },
+];
+let activeTab = 'ingredients';
+
+const ingredientDrops = ['🍅','🧀','🌿','🍄'];
+const customersPool = ['🙂','😃','😋','🤌','🤠','🧔','👒','🤓','🧑‍🎨'];
+const dropInterval = 3500;
+const gardenTime = 9000;
+const mixDuration = 2500;
+const fermentDuration = 8000;
+const bakeDuration = 6000;
+const patienceDropPerTick = 1;
+
+function $(id){ return document.getElementById(id); }
+
+function renderInfo(){
+  $('info').innerHTML = `
+    <div>Day: ${state.day}</div><div>Money: 💶 ${state.money}</div>
+    <div>Reputation: ⭐ ${state.reputation}</div><div>Snacks: 🥤 ${state.snacks}</div>
+  `;
+}
+
+function renderInventory(){
+  const inv = $('inventory');
+  inv.innerHTML = '';
+  Object.entries(state.inventory).forEach(([emoji,count])=>{
+    const b = document.createElement('div');
+    b.className='badge';
+    b.textContent = `${emoji} x${count}`;
+    inv.appendChild(b);
+  });
+}
+
+function renderGarden(){
+  const g = $('garden');
+  g.innerHTML = '';
+  state.garden.forEach((plot,idx)=>{
+    const div = document.createElement('div');
+    div.className='plot';
+    if(!plot){
+      div.innerHTML = '<span>⬜</span>';
+    } else {
+      const remaining = Math.max(0, Math.ceil((plot.ready - Date.now())/1000));
+      if(Date.now() >= plot.ready){
+        div.innerHTML = `<span>${plot.yield}</span><small style="position:absolute;bottom:4px;font-size:11px;">Ready</small>`;
+      } else {
+        div.innerHTML = `<span>🌱</span><small style="position:absolute;bottom:4px;font-size:11px;">${remaining}s</small>`;
+      }
+    }
+    g.appendChild(div);
+  });
+}
+
+function plantSeed(){
+  const idx = state.garden.findIndex(p=>!p);
+  if(idx === -1) return alert('All plots busy!');
+  if((state.inventory['🌱']||0) <=0) return alert('No seeds!');
+  state.inventory['🌱'] -=1;
+  const yieldEmoji = ingredientDrops[Math.floor(Math.random()*ingredientDrops.length)];
+  state.garden[idx] = { ready: Date.now()+gardenTime, yield: yieldEmoji };
+  renderInventory();
+  renderGarden();
+}
+
+function harvestAll(){
+  let harvested = 0;
+  state.garden = state.garden.map(plot=>{
+    if(plot && Date.now() >= plot.ready){
+      state.inventory[plot.yield] = (state.inventory[plot.yield]||0)+1;
+      harvested++;
+      return null;
+    }
+    return plot;
+  });
+  if(harvested===0) alert('Nothing ready!');
+  renderInventory();
+  renderGarden();
+}
+
+function renderCustomers(){
+  const container = $('customers');
+  container.innerHTML = '';
+  state.customers.forEach((c,idx)=>{
+    const div = document.createElement('div');
+    div.className='customer';
+    const barWidth = Math.max(0, Math.min(100, (c.patience/ c.maxPatience)*100));
+    div.innerHTML = `
+      <div>${c.emoji} wants <strong>${c.recipe.name} ${c.recipe.emoji}</strong></div>
+      <div class="bar"><span style="width:${barWidth}%"></span></div>
+      <small>Patience: ${Math.ceil(c.patience/10)}</small>
+      <div><button onclick="serveCustomer(${idx})" ${state.pipeline.cut?'':'disabled'}>Serve 🍽️</button>
+      <button onclick="giveSnack(${idx})" ${state.snacks>0?'':'disabled'}>Give Snack 🥤</button></div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function renderRecipeSelect(){
+  const select = $('recipe-select');
+  select.innerHTML = '';
+  state.recipes.filter(r=>r.unlocked).forEach(r=>{
+    const opt = document.createElement('option');
+    opt.value = r.key;
+    opt.textContent = `${r.emoji} ${r.name} (sell $${r.price})`;
+    select.appendChild(opt);
+  });
+}
+
+function renderPipeline(){
+  const p = state.pipeline;
+  $('mix-status').textContent = p.stage==='mixing'? 'Mixing...': p.hasDough? 'Dough ready':'Idle';
+  $('ferment-status').textContent = p.stage==='fermenting'? 'Fermenting...' : (p.stage==='readyToShape'? 'Fermented & ready!' : 'Waiting...');
+  $('topping-status').textContent = p.shaped? `Prepared ${p.currentRecipe?.name||''}` : 'Not shaped';
+  $('bake-status').textContent = p.stage==='baking'? 'Baking...' : p.baked? 'Baked!' : 'Not baking';
+  $('cut-status').textContent = p.cut? 'Cut and ready to serve' : 'Not cut';
+  $('serve-status').textContent = p.cut? `Ready: ${p.currentRecipe?.emoji||''} ${p.currentRecipe?.name||''}` : 'No pizza ready.';
+  $('mix-btn').disabled = p.stage!=='idle';
+  $('shape-btn').disabled = !(p.stage==='readyToShape');
+  $('bake-btn').disabled = !(p.stage==='shaped');
+  $('cut-btn').disabled = !(p.stage==='baked');
+  renderServeActions();
+}
+
+function renderServeActions(){
+  const area = $('serve-actions');
+  area.innerHTML = '';
+  if(!state.pipeline.cut) return;
+  if(state.customers.length===0){
+    area.innerHTML = '<div>No customers to serve.</div>';
+    return;
+  }
+  area.innerHTML = '<small>Select customer buttons above.</small>';
+}
+
+function mixDough(){
+  const need = { '🌾':1, '💧':1, '🍞':1 };
+  for(const k in need){
+    if((state.inventory[k]||0) < need[k]) return alert('Not enough '+k+'!');
+  }
+  Object.entries(need).forEach(([k,v])=> state.inventory[k]-=v);
+  state.pipeline.stage='mixing';
+  state.pipeline.mixingEnds = Date.now()+mixDuration;
+  renderInventory();
+}
+
+function startFermentation(){
+  state.pipeline.stage='fermenting';
+  const speed = state.fermentSpeed;
+  state.pipeline.fermentEnds = Date.now() + Math.max(2000, fermentDuration/speed);
+}
+
+function shapeAndTop(){
+  if(state.pipeline.stage!=='readyToShape') return;
+  const recipeKey = $('recipe-select').value;
+  const recipe = state.recipes.find(r=>r.key===recipeKey);
+  if(!recipe) return;
+  for(const [k,v] of Object.entries(recipe.cost)){
+    if((state.inventory[k]||0) < v) return alert('Missing ingredient '+k);
+  }
+  Object.entries(recipe.cost).forEach(([k,v])=> state.inventory[k]-=v);
+  state.pipeline.currentRecipe = recipe;
+  state.pipeline.stage='shaped';
+  state.pipeline.shaped=true;
+  renderInventory();
+  renderPipeline();
+}
+
+function bakePizza(){
+  if(state.pipeline.stage!=='shaped') return;
+  state.pipeline.stage='baking';
+  state.pipeline.bakingEnds = Date.now()+ Math.max(2000, bakeDuration/state.bakeSpeed);
+  renderPipeline();
+}
+
+function cutPizza(){
+  if(state.pipeline.stage!=='baked') return;
+  state.pipeline.stage='cut';
+  state.pipeline.cut=true;
+  renderPipeline();
+}
+
+function serveCustomer(idx){
+  const customer = state.customers[idx];
+  if(!customer || !state.pipeline.cut) return;
+  if(customer.recipe.key !== state.pipeline.currentRecipe?.key){
+    state.reputation = Math.max(0, state.reputation-2);
+    alert('Wrong order! Reputation lost.');
+  } else {
+    const bonus = state.ingredientQuality-1;
+    state.money += customer.recipe.price + bonus;
+    state.reputation = Math.min(100, state.reputation+2);
+  }
+  state.customers.splice(idx,1);
+  resetPipeline();
+  renderInfo();
+  renderCustomers();
+  renderPipeline();
+}
+
+function giveSnack(idx){
+  if(state.snacks<=0) return;
+  state.snacks -=1;
+  const c = state.customers[idx];
+  if(c){ c.patience = Math.min(c.maxPatience, c.patience + 400); }
+  renderCustomers();
+  renderInfo();
+}
+
+function resetPipeline(){
+  state.pipeline = { stage:'idle', mixingEnds:0, fermentEnds:0, bakingEnds:0, currentRecipe:null, hasDough:false, shaped:false, baked:false, cut:false };
+}
+
+function spawnCustomer(){
+  const unlocked = state.recipes.filter(r=>r.unlocked);
+  if(unlocked.length===0) return;
+  if(state.customers.length>=5) return;
+  const recipe = unlocked[Math.floor(Math.random()*unlocked.length)];
+  const emoji = customersPool[Math.floor(Math.random()*customersPool.length)];
+  state.customers.push({ emoji, recipe, patience:800, maxPatience:800 });
+  renderCustomers();
+}
+
+function tick(){
+  const p = state.pipeline;
+  const now = Date.now();
+  if(p.stage==='mixing' && now>=p.mixingEnds){
+    startFermentation();
+  }
+  if(p.stage==='fermenting' && now>=p.fermentEnds){
+    p.stage='readyToShape';
+    p.hasDough=true;
+    p.shaped=false; p.baked=false; p.cut=false;
+  }
+  if(p.stage==='baking' && now>=p.bakingEnds){
+    p.stage='baked'; p.baked=true;
+  }
+  state.customers = state.customers.map(c=>({ ...c, patience: c.patience - patienceDropPerTick })).filter(c=>{
+    if(c.patience<=0){ state.reputation = Math.max(0, state.reputation-3); return false; }
+    return true;
+  });
+  state.garden.forEach((plot,idx)=>{
+    if(plot && Date.now() >= plot.ready){
+      // ready stays until harvested
+    }
+  });
+  renderInfo();
+  renderCustomers();
+  renderPipeline();
+}
+
+function randomDrop(){
+  if(Math.random()<0.65){
+    const emoji = ingredientDrops[Math.floor(Math.random()*ingredientDrops.length)];
+    state.inventory[emoji] = (state.inventory[emoji]||0)+1;
+    renderInventory();
+    floatEmoji(emoji);
+  }
+}
+
+function floatEmoji(emoji){
+  const el = document.createElement('div');
+  el.className='floating';
+  el.textContent = emoji;
+  el.style.left = (Math.random()*80+10)+'vw';
+  el.style.top = '70vh';
+  document.body.appendChild(el);
+  setTimeout(()=> el.remove(), 2600);
+}
+
+function setupShop(){
+  const tabBar = $('shop-tabs');
+  tabBar.innerHTML = '';
+  shopTabs.forEach(tab=>{
+    const btn = document.createElement('button');
+    btn.textContent = tab.label;
+    btn.dataset.key = tab.key;
+    btn.className = 'tab-btn'+(activeTab===tab.key?' active':'');
+    btn.onclick = ()=>{ activeTab=tab.key; renderShop(); };
+    tabBar.appendChild(btn);
+  });
+  renderShop();
+}
+
+function renderShop(){
+  $('shop-tabs').querySelectorAll('button').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.key===activeTab);
+  });
+  const area = $('shop-content');
+  area.innerHTML='';
+  if(activeTab==='ingredients') renderIngredientShop(area);
+  if(activeTab==='recipes') renderRecipeShop(area);
+  if(activeTab==='upgrades') renderUpgradeShop(area);
+  if(activeTab==='kitchen') renderKitchenShop(area);
+  if(activeTab==='helpers') renderHelperShop(area);
+  if(activeTab==='snacks') renderSnackShop(area);
+}
+
+function renderIngredientShop(area){
+  const items = [
+    { emoji:'🌾', name:'Flour', price:4 },
+    { emoji:'💧', name:'Water', price:1 },
+    { emoji:'🍞', name:'Yeast', price:3 },
+    { emoji:'🍅', name:'Tomato', price:5 },
+    { emoji:'🧀', name:'Cheese', price:6 },
+    { emoji:'🌿', name:'Basil', price:4 },
+    { emoji:'🍄', name:'Mushroom', price:5 },
+    { emoji:'🫒', name:'Olive', price:6 },
+    { emoji:'🌱', name:'Seeds', price:3 },
+    { emoji:'🥫', name:'Sauce can', price:4 }
+  ];
+  items.forEach(item=>{
+    const row = document.createElement('div');
+    row.className='shop-item';
+    row.innerHTML = `<span>${item.emoji} ${item.name}</span><button onclick="buyItem('${item.emoji}',${item.price})">Buy 💶${item.price}</button>`;
+    area.appendChild(row);
+  });
+}
+
+function renderRecipeShop(area){
+  state.recipes.filter(r=>!r.unlocked).forEach(r=>{
+    const row = document.createElement('div');
+    row.className='shop-item';
+    row.innerHTML = `<span>${r.emoji} Unlock ${r.name}</span><button onclick="unlockRecipe('${r.key}',20)">Unlock 💶20</button>`;
+    area.appendChild(row);
+  });
+  if(area.innerHTML==='') area.innerHTML='<div class="panel">All recipes unlocked!</div>';
+}
+
+function renderUpgradeShop(area){
+  const row = document.createElement('div');
+  row.className='shop-item';
+  row.innerHTML = `<span>🧂 Ingredient quality +1 (better price)</span><button onclick="upgradeQuality()">Buy 💶25</button>`;
+  area.appendChild(row);
+}
+
+function renderKitchenShop(area){
+  const rows = [
+    { text:'Faster fermentation', action:'upgradeFerment', price:25 },
+    { text:'Faster baking', action:'upgradeBake', price:25 },
+    { text:'Extra oven slot', action:'upgradeOven', price:30 },
+    { text:'Extra dough slot', action:'upgradeDough', price:30 }
+  ];
+  rows.forEach(r=>{
+    const row = document.createElement('div');
+    row.className='shop-item';
+    row.innerHTML = `<span>🍳 ${r.text}</span><button onclick="${r.action}(${r.price})">Buy 💶${r.price}</button>`;
+    area.appendChild(row);
+  });
+}
+
+function renderHelperShop(area){
+  const row = document.createElement('div');
+  row.className='shop-item';
+  row.innerHTML = `<span>🤖 Auto-mix helper</span><button onclick="hireAutoMix()" ${state.helpers.autoMix?'disabled':''}>${state.helpers.autoMix?'Hired':'Hire 💶40'}</button>`;
+  area.appendChild(row);
+}
+
+function renderSnackShop(area){
+  const row = document.createElement('div');
+  row.className='shop-item';
+  row.innerHTML = `<span>🍷/☕ Snacks & drinks</span><button onclick="buySnacks()">Buy pack 💶10</button>`;
+  area.appendChild(row);
+}
+
+function buyItem(emoji, price){
+  if(state.money < price) return alert('Not enough money');
+  state.money -= price;
+  state.inventory[emoji] = (state.inventory[emoji]||0)+1;
+  renderInventory();
+  renderInfo();
+}
+
+function unlockRecipe(key, price){
+  if(state.money < price) return alert('Not enough money');
+  const recipe = state.recipes.find(r=>r.key===key);
+  if(!recipe) return;
+  state.money -= price;
+  recipe.unlocked = true;
+  renderInfo();
+  renderRecipeSelect();
+  renderShop();
+}
+
+function upgradeQuality(){
+  if(state.money <25) return alert('Not enough money');
+  state.money -=25; state.ingredientQuality +=1; renderInfo();
+}
+function upgradeFerment(price){ if(state.money<price) return alert('Not enough money'); state.money-=price; state.fermentSpeed+=0.3; renderInfo(); }
+function upgradeBake(price){ if(state.money<price) return alert('Not enough money'); state.money-=price; state.bakeSpeed+=0.3; renderInfo(); }
+function upgradeOven(price){ if(state.money<price) return alert('Not enough money'); state.money-=price; state.ovenSlots+=1; renderInfo(); }
+function upgradeDough(price){ if(state.money<price) return alert('Not enough money'); state.money-=price; state.doughSlots+=1; renderInfo(); }
+
+function hireAutoMix(){
+  if(state.helpers.autoMix) return;
+  if(state.money<40) return alert('Not enough money');
+  state.money-=40; state.helpers.autoMix=true; renderInfo(); renderShop();
+}
+
+function buySnacks(){
+  if(state.money<10) return alert('Not enough money');
+  state.money-=10; state.snacks +=3; renderInfo();
+}
+
+function autoMixLoop(){
+  if(!state.helpers.autoMix) return;
+  if(state.pipeline.stage==='idle') mixDough();
+}
+
+function setupIntervals(){
+  setInterval(tick, 500);
+  setInterval(randomDrop, dropInterval);
+  setInterval(spawnCustomer, 8000);
+  setInterval(autoMixLoop, 7000);
+}
+
+function init(){
+  renderInfo();
+  renderInventory();
+  renderGarden();
+  renderRecipeSelect();
+  renderCustomers();
+  renderPipeline();
+  setupShop();
+  setupIntervals();
+}
+
+init();
+</script>
+</body>
+</html>
